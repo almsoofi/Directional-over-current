@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relay Direction Trainer: 67, 67N and 21</title>
+<meta name="description" content="Free interactive trainer for protection engineers: forward, reverse, MTA and impedance zones.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Relay Direction Trainer: 67, 67N and 21">
+<meta property="og:description" content="See forward, reverse, MTA and impedance zones move. Free interactive training tool.">
+<style>
+:root{--ink:#152033;--mute:#5a6578;--line:#dce1e9;--acc:#1d5fd0;--bg:#f2f4f8;--ok:#0f7440;--bad:#b3261e;--warn:#855600}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+nav{display:flex;background:#10233f;padding:6px;gap:4px;flex:none}
+nav button{flex:1 1 auto;white-space:nowrap;background:transparent;border:0;color:#c9d6ee;padding:7px 2px;font-size:14px;font-weight:600}
+nav button.on{background:#fff;color:#10233f}
+.page{display:none;flex:1;min-height:0}.page.show{display:flex}
+.scroll{flex-direction:column;overflow-y:auto;padding:12px}
+.scroll>*{width:100%;max-width:640px;margin:0 auto 12px;flex:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+h2{font-size:18px;margin:0 0 6px}p{margin:6px 0}li{margin:4px 0}ol,ul{padding-left:20px}
+svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+.fig{background:#fff;border:1px solid var(--line);border-radius:12px;height:min(46vh,380px)}
+.note{font-size:13px;color:var(--mute)}
+#sim{flex-direction:column}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff}
+.views{display:flex;gap:4px;padding:6px 8px 0;flex:none}.views button{flex:1;padding:4px;font-size:13px}
+#canvas{flex:1;min-height:0}
+#verdict{flex:none;margin:0 8px;padding:5px 9px;border-radius:8px;font-weight:700;font-size:13px;text-align:center}
+.v-ok{background:#e1f3e8;color:var(--ok)}.v-bad{background:#fbe6e4;color:var(--bad)}.v-warn{background:#fff1d1;color:var(--warn)}
+#read{flex:none;display:flex;gap:6px;overflow-x:auto;padding:5px 8px;font-size:12px;white-space:nowrap}
+#read span{background:var(--bg);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.panel{flex:none;height:214px;border-top:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column}
+.groups{display:flex;gap:4px;padding:6px 8px;flex:none}.groups button{flex:1;padding:4px 2px;font-size:13px;font-weight:600}
+#chips{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px 8px;align-content:start}
+.chip{text-align:left;padding:4px 9px;line-height:1.25}.chip small{display:block;color:var(--mute);font-size:11px}.chip b{font-size:14px}
+#sheet{display:none;flex:1;min-height:0;flex-direction:column;background:#fff;padding:8px 12px;box-shadow:0 -4px 14px #0002}
+.panel.editing #sheet{display:flex}.panel.editing #chips,.panel.editing .groups{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center}
+#sval{font-size:24px;font-weight:700;text-align:center}
+.sl{display:flex;gap:8px;align-items:center}.sl button{width:42px;height:38px;font-size:20px;flex:none}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+#shint{font-size:12px;color:var(--mute);text-align:center;overflow-y:auto}
+@media(min-width:900px){
+ #sim{flex-direction:row}.panel{width:400px;height:auto;border-top:0;border-left:1px solid var(--line)}
+ #sheet{flex:none;order:3}.panel.editing #chips,.panel.editing .groups{display:grid}.panel.editing .groups{display:flex}}
+@media(max-height:640px) and (max-width:899px){.panel{height:176px}#read{padding:2px 8px}}
+@media(orientation:landscape) and (max-height:520px){
+ nav{padding:3px}nav button{padding:3px}
+ #sim{flex-direction:row}.panel{width:44%;max-width:400px;height:auto;border-top:0;border-left:1px solid var(--line)}
+ #read{display:none}.views button{padding:1px}}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+nav #help{flex:0 0 34px;background:#ffffff22;color:#fff}
+#tour{position:fixed;inset:0;z-index:20;overflow:hidden}#tour[hidden]{display:none}
+#thole{position:fixed;border:3px solid #ffb020;border-radius:10px;box-shadow:0 0 0 200vmax #0a1526b3;pointer-events:none}
+#tcard{position:fixed;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px #0006}
+#tcard p{margin:4px 0 10px;font-size:14px}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:6px}
+input.demo{display:block}
+</style>
+</head>
+<body>
+<nav id="nav"><button data-p="learn" class="on">Learn</button><button data-p="sim">Simulate</button><button data-p="quiz">Quiz</button><button data-p="test">Test guide</button><button id="help" aria-label="Show the tour">?</button></nav>
+
+<div id="learn" class="page scroll show">
+ <div><div class="note" id="lcount"></div><h2 id="ltitle"></h2></div>
+ <div class="fig"><svg id="lfig" viewBox="-200 -180 400 360"></svg></div>
+ <div id="lctl"></div>
+ <div class="card" id="lbody"></div>
+ <div class="opts"><button id="lprev">‹ Back</button><button id="lsim">Try in simulator</button><button id="lnext" class="on">Next ›</button></div>
+</div>
+
+<div id="sim" class="page">
+ <div class="stage">
+  <div class="views" id="views"><button data-v="ph" class="on">Phasors</button><button data-v="rx">R-X</button><button data-v="wv">Waves</button><button data-v="ck">System</button></div>
+  <div id="canvas"><svg id="main" viewBox="-200 -190 400 380"></svg></div>
+  <div id="verdict" aria-live="polite"></div>
+  <div id="read"></div>
+ </div>
+ <div class="panel" id="panel">
+  <div class="groups" id="groups"></div>
+  <div id="chips"></div>
+  <div id="sheet">
+   <div class="sh"><button id="sprev">‹</button><b id="sname"></b><span><button id="snext">›</button> <button id="sdone" class="on">Done</button></span></div>
+   <div id="sval"></div>
+   <div class="sl" id="srow"><button id="sminus">−</button><input type="range" id="srange" aria-label="value"><button id="splus">+</button></div>
+   <div class="opts" id="sopts"></div>
+   <div id="shint"></div>
+  </div>
+ </div>
+</div>
+
+<div id="quiz" class="page scroll">
+ <div class="opts"><button id="q67" class="on">67 direction</button><button id="q21">21 zones</button></div>
+ <b id="qtext"></b><div class="fig"><svg id="qsvg" viewBox="-200 -190 400 380"></svg></div>
+ <div class="opts" id="qans"></div><div id="qfb"></div>
+ <div><button class="on" id="qnext">Next question</button> <span class="note" id="qscore"></span></div>
+</div>
+
+<div id="test" class="page scroll">
+ <div class="card"><h2>Values for the present simulator case</h2><table id="tset" style="width:100%;font-size:14px"></table><p class="note">Secondary values. Lag is negative. Check the test set's own angle convention and short-time current rating.</p></div>
+ <div class="card"><h2>Testing a 67 element</h2><ol>
+ <li><b>Permit and isolate.</b> Isolate trip links. <b>Short CT secondaries before opening them.</b> Isolate the VT supply.</li>
+ <li><b>Record settings:</b> Is, MTA, sector, direction, curve, ratios, polarising method.</li>
+ <li><b>Meter test</b> with balanced V and I. This finds wiring, rotation and angle-convention errors.</li>
+ <li><b>Boundaries:</b> with I about 2 × Is, move the angle in from outside until pickup, from both sides.</li>
+ <li><b>MTA</b> is the middle of the operating sector between the two boundaries.</li>
+ <li><b>Pickup</b> at MTA, then <b>timing</b> at 2 × and 5 × Is.</li>
+ <li><b>No-operate:</b> fault current at MTA + 180° must not trip.</li>
+ <li><b>Restore</b> links and wiring, remove shorts, confirm direction on load.</li></ol></div>
+ <div class="card"><h2>Common site mistakes</h2><ul><li>CT star point or P1/P2 reversed.</li><li>Phase rotation wrong.</li><li>Test set and relay use different angle conventions.</li><li>MTA copied from another maker without checking its definition.</li></ul></div>
+ <p class="note">Training aid only. Idealised model: two-source system with one source feeding the fault at a time, no load during faults, no CT saturation or mutual coupling. Always use the relay manual and approved settings.</p>
+</div>
+<div id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="ttitle"><div id="thole"></div><div id="tcard"><div class="tb"><b id="ttitle"></b><span class="note" id="tcount"></span></div><p id="ttext"></p><div class="tb"><button id="tskip">Skip</button><span><button id="tback">Back</button> <button id="tnext" class="on"></button></span></div></div></div>
+<script>
+const $=id=>document.getElementById(id),D=Math.PI/180,W=2*Math.PI*50;
+/* complex numbers */
+const C=(re,im=0)=>({re,im}),P=(m,a)=>C(m*Math.cos(a*D),m*Math.sin(a*D));
+const add=(...z)=>z.reduce((a,b)=>C(a.re+b.re,a.im+b.im)),neg=a=>C(-a.re,-a.im),sub=(a,b)=>add(a,neg(b));
+const mul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),div=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const mag=a=>Math.hypot(a.re,a.im),ang=a=>Math.atan2(a.im,a.re)/D,sc=(a,k)=>C(a.re*k,a.im*k);
+const wrap=a=>{a=((a+180)%360+360)%360-180;return a===-180?180:a};
+const csqrt=a=>P(Math.sqrt(mag(a)),ang(a)/2);
+const ctanh=a=>{const d=Math.cosh(2*a.re)+Math.cos(2*a.im);return C(Math.sinh(2*a.re)/d,Math.sin(2*a.im)/d)};
+const deg=a=>Math.round(wrap(a))+'°';
+
+/* ---------- system model ---------- */
+const PRE={short:{kv:33,km:20,r:.16,L:1.21,c:10,sc:750,ctr:400,load:200},medium:{kv:132,km:120,r:.08,L:1.27,c:9,sc:3500,ctr:800,load:400},long:{kv:400,km:300,r:.03,L:1.02,c:11.5,sc:15000,ctr:2000,load:900}};
+const S={line:'short',xr:12,ft:'3P',loc:50,rf:0,pf:25,el:'ph',mta:45,hw:90,is:1.2,dir:'f',mem:'on',tms:.1,z1:80,z2:120,z3:30,man:false,mI:4,mA:-60,mV:60};
+Object.assign(S,PRE.short);
+function zin(r,x,c,len,Zt){const z=C(r,x),y=C(0,W*c*1e-9),g=csqrt(mul(z,y)),Zc=csqrt(div(z,y)),t=ctanh(sc(g,len));return div(mul(Zc,add(Zt,mul(Zc,t))),add(Zc,mul(Zt,t)))}
+function solve(s){
+ const E=s.kv*1000/Math.sqrt(3),x=W*s.L/1000,Zs=P(s.kv*s.kv/s.sc,Math.atan(s.xr)/D),vtr=s.kv*1000/110,a=P(1,120),a2=P(1,240);
+ const z1=C(s.r,x),z0=C(s.r+.15,3*x),ZL=sc(z1,s.km),O=C(0);
+ const fwd=s.loc>=0,len=Math.abs(s.loc)/100*s.km,back=add(Zs,ZL),Zsrc=fwd?Zs:back,Zsrc0=fwd?Zs:add(Zs,sc(z0,s.km)),sg=fwd?1:-1;
+ let V=[C(E),P(E,-120),P(E,120)],I;
+ const Zstub=fwd?O:C(.05,.5); /* small busbar/back-feeder impedance for reverse faults */
+ if(s.ft==='LOAD'){const i=P(s.load,-s.pf);I=[i,mul(i,a2),mul(i,a)]}
+ else{
+  let I1,I2,I0=O;
+  if(s.ft==='3P'){I1=div(C(E),add(Zsrc,Zstub,zin(s.r,x,s.c,len,C(s.rf))));I2=O}
+  else{const Z1=add(Zstub,zin(s.r,x,s.c,len,C(1e-6)));
+   if(s.ft==='BC'){I1=div(C(E),add(Zsrc,Zsrc,Z1,Z1,C(s.rf)));I2=neg(I1)}
+   else{const Z0=add(Zstub,zin(s.r+.15,3*x,s.c*.6,len,C(1e-6)));I1=I2=I0=div(C(E),add(Zsrc,Zsrc,Zsrc0,Z1,Z1,Z0,C(3*s.rf)))}}
+  const V1=sub(C(E),mul(I1,Zsrc)),V2=neg(mul(I2,Zsrc)),V0=neg(mul(I0,Zsrc0));
+  V=[add(V0,V1,V2),add(V0,mul(a2,V1),mul(a,V2)),add(V0,mul(a,V1),mul(a2,V2))];
+  I=[add(I0,I1,I2),add(I0,mul(a2,I1),mul(a,I2)),add(I0,mul(a,I1),mul(a2,I2))].map(i=>sc(i,sg));
+ }
+ V=V.map(v=>sc(v,1/vtr));I=I.map(i=>sc(i,1/s.ctr));
+ /* distance loop, secondary ohms */
+ const k0=div(sub(z0,z1),sc(z1,3)),IN=add(...I),k=s.ctr/vtr;
+ let Zm;
+ const loopI=s.ft==='BC'?mag(sub(I[1],I[2])):mag(I[0]);
+ if(s.ft==='BC')Zm=div(sub(V[1],V[2]),sub(I[1],I[2]));
+ else if(s.ft==='AG')Zm=div(V[0],add(I[0],mul(k0,IN)));
+ else Zm=div(V[0],I[0]);
+ if(loopI<1e-6)Zm=C(1e9); /* no current: impedance is infinite */
+ return{V,I,IN,V0:sc(add(...V),1/3),Zm,ZL:sc(ZL,k),Zs:sc(Zs,k),vtr,x};
+}
+/* what the directional element sees */
+function element(s,m){
+ let name,I,Vp,used=false,pre;
+ if(s.el==='ef'){name=['3I0','-3V0'];I=m.IN;Vp=sc(m.V0,-3);pre=0}
+ else if(s.ft==='BC'){name=['Ib','Vca'];I=m.I[1];Vp=sub(m.V[2],m.V[0]);pre=150}
+ else{name=['Ia','Vbc'];I=m.I[0];Vp=sub(m.V[1],m.V[2]);pre=-90}
+ if(s.man){I=P(s.mI,s.mA);Vp=P(s.mV,s.el==='ef'?0:-90);name=s.el==='ef'?['3I0','-3V0']:['Ia','Vbc']}
+ let polA=ang(Vp);const low=mag(Vp)<(s.el==='ef'?1:2);
+ if(low&&s.mem==='on'&&s.el==='ph'){polA=s.man?-90:pre;used=true}
+ const noPol=(low&&!used)||mag(I)<.005,maxT=polA+s.mta,diff=wrap(ang(I)-maxT),fw=Math.abs(diff)<s.hw,rv=Math.abs(wrap(diff-180))<s.hw;
+ const direction=noPol?'UNKNOWN':fw?'FORWARD':rv?'REVERSE':'DEAD ZONE',pick=mag(I)>s.is,ok=direction===(s.dir==='f'?'FORWARD':'REVERSE'),M=mag(I)/s.is;
+ const trip=pick&&ok,t=trip?s.tms*.14/(Math.pow(Math.min(M,20),.02)-1):null;
+ return{name,I,Vp,polA,maxT,diff,direction,pick,trip,t,M,used,noPol};
+}
+function zones(s,m){const la=ang(m.ZL),zl=mag(m.ZL);return[['Z1',s.z1,1,'#0f7440','instantly'],['Z2',s.z2,1,'#c97800','in 0.4 s'],['Z3',s.z3,-1,'#7a2db8','in 0.8 s (reverse)']].map(([n,pc,g,col,t])=>({n,col,t,r:zl*pc/200,c:P(g*zl*pc/200,la),reach:zl*pc/100}))}
+const zoneOf=(zs,z)=>zs.find(q=>mag(sub(z,q.c))<=q.r+1e-9);
+
+/* ---------- drawing ---------- */
+const XY=(r,a)=>[r*Math.cos(a*D),-r*Math.sin(a*D)];
+const ln=(x1,y1,x2,y2,c,w=1.5,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?' stroke-dasharray="5 4"':''}/>`;
+const tx=(x,y,t,c='#152033',sz=12,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${sz}" text-anchor="${a}" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="3">${t}</text>`;
+function vec(x1,y1,x2,y2,c,w=2.5,dash){const a=Math.atan2(y2-y1,x2-x1),h=(k)=>`${x2-9*Math.cos(a+k)} ${y2-9*Math.sin(a+k)}`;return Math.hypot(x2-x1,y2-y1)<3?'':ln(x1,y1,x2,y2,c,w,dash)+`<path d="M${h(.45)}L${x2} ${y2}L${h(-.45)}" fill="none" stroke="${c}" stroke-width="${w}"/>`}
+function ph(r,a,c,label,w,dash){const[x,y]=XY(r,a),[u,v]=XY(r+15,a);return r<3?'':vec(0,0,x,y,c,w,dash)+tx(u,v+4,label,c)}
+function sector(c,h,r,f){const[a,b]=XY(r,c-h),[d,e]=XY(r,c+h);return`<path d="M0 0L${a} ${b}A${r} ${r} 0 0 0 ${d} ${e}Z" fill="${f}"/>`}
+function frame(maxT,hw,R=160){
+ let g=sector(maxT,hw,R,'#d9f0e2')+sector(maxT+180,hw,R,'#fbeae8');
+ g+=`<circle r="${R}" fill="none" stroke="#cfd5df"/><circle r="${R/2}" fill="none" stroke="#e3e7ee"/>`;
+ for(let a=0;a<360;a+=30){const[x,y]=XY(R,a),[u,v]=XY(R+13,a);g+=ln(0,0,x,y,'#e6e9ef',1)+tx(u,v+3,deg(a),'#98a1b0',9)}
+ const[x,y]=XY(R,maxT);g+=ln(0,0,x,y,'#1d5fd0',2)+tx(...XY(R*.72,maxT+9),'MTA','#1d5fd0',11);
+ for(const k of[-1,1]){const[u,v]=XY(R,maxT+k*hw);g+=ln(0,0,u,v,'#0f7440',1.3,1)}
+ const[a,b]=XY(100,maxT+30),[c,d]=XY(100,maxT+210);return g+tx(a,b,'FORWARD','#0f7440',11)+tx(c,d,'REVERSE','#b3261e',11);
+}
+const ilen=i=>Math.min(155,62*Math.sqrt(i)),vlen=v=>Math.min(150,v*1.3);
+function phasorSVG(s,m,e){
+ let g=frame(e.maxT+(s.dir==='r'?180:0),s.hw);
+ if(s.el==='ph'&&!s.man)['Va','Vb','Vc'].forEach((n,i)=>g+=ph(vlen(mag(m.V[i])),ang(m.V[i]),['#c0392b','#c99700','#2c6fbb'][i],n,1.8,1));
+ g+=ph(e.noPol&&mag(e.Vp)<.5?0:Math.max(vlen(mag(e.Vp)),70),e.polA,'#7a2db8',e.name[1]+(e.used?' (memory)':''),2.5,e.used);
+ g+=ph(ilen(mag(e.I)),ang(e.I),'#111',e.name[0],4);
+ return g;
+}
+function rxSVG(s,m,z){
+ const zs=zones(s,m),span=1.2*Math.max(...zs.map(q=>q.reach),mag(m.ZL)),k=165/span,step=[.5,1,2,5,10,20,50,100].find(v=>span/v<=4)||200;let g='';
+ for(let v=-Math.floor(span/step)*step;v<=span;v+=step){g+=ln(v*k,-175,v*k,175,'#eceff4',1)+ln(-190,-v*k,190,-v*k,'#eceff4',1);if(Math.abs(v)>1e-9)g+=tx(v*k,12,+v.toFixed(1),'#98a1b0',9)+tx(-12,-v*k+3,+v.toFixed(1),'#98a1b0',9)}
+ g+=ln(-190,0,190,0,'#556')+ln(0,-180,0,180,'#556')+tx(183,-22,'R Ω')+tx(18,-172,'X Ω');
+ zs.forEach(q=>{g+=`<circle cx="${q.c.re*k}" cy="${-q.c.im*k}" r="${q.r*k}" fill="${q.col}18" stroke="${q.col}" stroke-width="2"/>`+tx(q.c.re*k*2-(q.n==='Z1'?14:-14),-q.c.im*k*2+4,q.n,q.col)});
+ g+=ln(0,0,m.ZL.re*k,-m.ZL.im*k,'#111',3)+tx(m.ZL.re*k+30,-m.ZL.im*k+4,'line end','#111',10);
+ const px=z.re*k,py=-z.im*k,f=Math.min(1,180/Math.max(Math.abs(px),Math.abs(py),1));
+ g+=ln(0,0,px*f,py*f,'#d0261c',1.5,1)+`<circle cx="${px*f}" cy="${py*f}" r="7" fill="#d0261c" stroke="#fff" stroke-width="2"/>`+(f<1?tx(px*f*.8,py*f*.8-8,'off scale →','#d0261c',10):'');
+ return g;
+}
+function path(f,y0,amp,c,w=2.5,dash){let d='';for(let t=0;t<=360;t+=3)d+=(t?'L':'M')+(-180+t)+' '+(y0-amp*f(t*2));return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"${dash?' stroke-dasharray="5 4"':''}/>`}
+/* diff = current angle minus MTA line */
+function waveSVG(iAng,vAng,mta,names){
+ const diff=wrap(iAng-vAng-mta),cur=t=>Math.cos((t+iAng)*D),ref=t=>Math.cos((t+vAng+mta)*D),pr=t=>cur(t)*ref(t)*2;
+ let g=ln(-180,-85,180,-85,'#ccd2dc')+ln(-180,80,180,80,'#445');
+ g+=path(t=>Math.cos((t+vAng)*D),-85,60,'#7a2db8')+path(cur,-85,48,'#111')+path(ref,-85,60,'#1d5fd0',1.3,1);
+ let d='M-180 80';for(let t=0;t<=360;t+=3)d+=`L${-180+t} ${80-38*pr(t*2)}`;g+=`<path d="${d}L180 80Z" fill="${Math.cos(diff*D)>0?'#0f744044':'#b3261e44'}"/>`;
+ const avg=Math.cos(diff*D);g+=ln(-180,80-38*avg,180,80-38*avg,avg>0?'#0f7440':'#b3261e',2.5,1);
+ g+=tx(-180,-158,names[1]+' (voltage)','#7a2db8',11,'start')+tx(-20,-158,names[0]+' (current)','#111',11,'start')+tx(100,-158,'V turned by MTA','#1d5fd0',11,'start');
+ g+=tx(0,-10,'current × turned voltage = torque','#445',12)+tx(0,170,`average = ${avg.toFixed(2)} → ${avg>0?'positive: FORWARD':'negative: REVERSE'}`,avg>0?'#0f7440':'#b3261e',13);
+ return g;
+}
+function circuitSVG(s,m,e){
+ const bus=x=>ln(x,-50,x,50,'#111',5),src=(x,t)=>`<circle cx="${x}" cy="0" r="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M${x-10} 0q5 -10 10 0t10 0" fill="none" stroke="#111" stroke-width="2"/>`+tx(x,34,t,'#445',10);
+ let g=src(-170,'source')+ln(-152,0,-60,0,'#111',2)+bus(-60)+bus(130)+ln(130,0,152,0,'#111',2)+src(170,'remote');
+ g+=ln(-60,0,-25,0,'#111',2)+`<path d="M-5 0l4 -7 8 14 8 -14 8 14 4 -7M35 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0" fill="none" stroke="#111" stroke-width="2"/>`+ln(-25,0,-5,0,'#111',2)+ln(27,0,35,0,'#111',2)+ln(77,0,130,0,'#111',2);
+ for(const x of[-18,100])g+=ln(x,0,x,22,'#111',1.5)+ln(x-9,22,x+9,22,'#111',2)+ln(x-9,28,x+9,28,'#111',2)+ln(x,28,x,40,'#111',1.5)+ln(x-7,40,x+7,40,'#111',2);
+ g+=`<circle cx="-42" cy="-42" r="15" fill="#1d5fd0"/>`+tx(-42,-38,'67','#10233f',11)+ln(-42,-27,-42,0,'#1d5fd0',1.5,1);
+ g+=tx(11,-14,'R '+(s.r*s.km).toFixed(1)+'Ω','#111',11)+tx(68,-14,'L '+(s.L*s.km).toFixed(0)+' mH','#111',11)+tx(41,58,'C '+(s.c*s.km/1000).toFixed(2)+' µF','#111',11);
+ g+=tx(35,-70,`${s.kv} kV, ${s.km} km (${s.km<80?'short':s.km<=250?'medium':'long'} line)`,'#111',13);
+ if(s.ft!=='LOAD'){const fx=s.loc>=0?-60+190*Math.min(s.loc,100)/100:-60+75*Math.max(s.loc,-100)/100;
+  g+=`<path d="M${fx+6} -46l-12 26h10l-10 22 24 -30h-11l9 -18z" fill="#e8a400" stroke="#7a5200"/>`+tx(fx,-52,s.ft+' fault','#b3261e',11)}
+ const fwd=e.direction==='FORWARD';if(e.direction==='FORWARD'||e.direction==='REVERSE')g+=vec(fwd?-48:8,78,fwd?8:-48,78,fwd?'#0f7440':'#b3261e',4)+tx(-20,96,e.direction,fwd?'#0f7440':'#b3261e',12);
+ g+=tx(0,125,`Charging current ≈ ${(W*s.c*1e-9*s.km*s.kv*1000/Math.sqrt(3)).toFixed(0)} A primary`,'#445',11);
+ g+=tx(0,143,`Line ${mag(sc(C(s.r,W*s.L/1000),s.km)).toFixed(1)} Ω ∠${deg(ang(C(s.r,W*s.L/1000)))} primary; source/line ratio ${(mag(m.Zs)/mag(m.ZL)).toFixed(2)}`,'#445',11);
+ return g;
+}
+
+/* ---------- simulator UI ---------- */
+let view='ph',group='System',key=null;
+const F={ /* key:[group,label,min,max,step,unit,hint] or choices */
+line:['System','Line type',{short:'Short 33 kV',medium:'Medium 132 kV',long:'Long 400 kV'},'Loads typical values for that class. You can then change each one.'],
+km:['System','Length',1,400,1,' km','Longer line: more impedance, less fault current at the far end.'],
+r:['System','R per km',.01,.4,.01,' Ω','Resistance lowers the fault current angle.'],
+L:['System','L per km',.6,1.6,.01,' mH','X = 2π × 50 × L. More L means current lags more.'],
+c:['System','C per km',5,15,.5,' nF','Capacitance draws leading charging current. It matters on long lines.'],
+sc:['System','Source strength',100,25000,50,' MVA','Weak source: low fault current and bigger voltage dip.'],
+xr:['System','Source X/R',2,30,1,'','Higher X/R pushes fault current closer to 90° lag.'],
+load:['System','Load current',0,2000,10,' A','Used when fault type is Load.'],
+ft:['Fault','Fault type',{LOAD:'Load',['3P']:'3-phase',BC:'B–C',AG:'A–ground'},'B–C is shown on the B element. A–ground suits the 67N element.'],
+loc:['Fault','Fault place',-100,100,1,' %','Percent of line. Negative = behind the relay, fed from the remote end.'],
+rf:['Fault','Arc resistance',0,50,.5,' Ω','Arc resistance turns the current toward the voltage.'],
+pf:['Fault','Load angle',-180,180,5,'° lag','0 to 90 is export. Near 180 is import (reverse).'],
+el:['Relay','Element',{ph:'67 phase',ef:'67N earth'},'67N needs residual current, so use an A–ground fault.'],
+mta:['Relay','MTA / RCA',-90,90,5,'°','Turns the forward zone. Typical: 45° or 30° phase, -45° to -60° earth.'],
+hw:['Relay','Sector ±',60,90,5,'°','Some relays trim the sector below ±90°.'],
+is:['Relay','Pickup Is',.05,6,.05,' A','Secondary amps. Above load, below minimum fault current.'],
+dir:['Relay','Trips for',{f:'Forward',r:'Reverse'},''],
+mem:['Relay','Memory volts',{on:'On',off:'Off'},'Uses the pre-fault voltage angle when a close 3-phase fault removes the voltage.'],
+tms:['Relay','TMS',.05,1,.025,'','IEC standard inverse curve.'],
+z1:['Relay','Zone 1 reach',60,95,1,' %',''],z2:['Relay','Zone 2 reach',100,180,5,' %',''],z3:['Relay','Zone 3 back',10,80,5,' %',''],
+man:['Inject','Source of values',{'':'From system',1:'Manual inject'},'Manual: set the values yourself, or drag the current arrow.'],
+mI:['Inject','Current',0,10,.05,' A',''],mA:['Inject','Current angle',-180,180,1,'°','Measured from Va. Lag is negative.'],mV:['Inject','Pol. voltage',0,110,.5,' V',''],
+sweep:['Inject','Angle sweep',{go:'Start sweep'},'Turns the current a full circle and finds both boundaries, like a test set.']
+};
+const groups=['System','Fault','Relay','Inject'];
+const label=k=>{const f=F[k];if(k==='sweep')return'Run';if(typeof f[2]==='object')return f[2][k==='man'?(S.man?1:''):S[k]]||'Custom';return(+(+S[k]).toFixed(3))+f[5]};
+function apply(k,v){
+ if(k==='sweep'){sweep();return}
+ clearInterval(timer);
+ if(k==='el'||F[k][0]==='System'||F[k][0]==='Fault')S.man=false;
+ if(k==='man'){if(v&&!S.man){const m=solve(S),e=element(S,m);S.mI=+Math.min(10,mag(e.I)).toFixed(2);S.mA=Math.round(ang(e.I));S.mV=+Math.min(110,mag(e.Vp)).toFixed(1)}S.man=!!v;return}
+ S[k]=v;
+ if(k==='line')Object.assign(S,PRE[v]);
+ if(k==='el'){S.mta=v==='ph'?45:-60;S.is=v==='ph'?1.2:.2;if(v==='ef')S.ft='AG'}
+ if(['mI','mA','mV'].includes(k))S.man=true;
+}
+function render(){
+ const m=solve(S),e=element(view==='ck'?{...S,man:false}:S,m),z=zoneOf(zones(S,m),m.Zm),v=$('verdict');
+ $('main').innerHTML=view==='ph'?phasorSVG(S,m,e):view==='rx'?rxSVG(S,m,m.Zm):view==='wv'?waveSVG(ang(e.I),e.polA,S.mta,e.name):circuitSVG(S,m,e);
+ if(view==='rx'){v.className=z?'v-ok':'v-bad';v.textContent=S.ft==='LOAD'&&!z?'Load: outside all zones':z?`${z.n} picks up, trips ${z.t}`+(mag(m.Zm)<.02?' (needs memory voltage)':''):'Outside all zones: no trip';if(S.man)v.textContent+=' (system values)'}
+ else{v.className=e.trip?'v-ok':e.pick?'v-bad':'v-warn';v.textContent=e.trip?`TRIP ${e.t.toFixed(2)} s · ${e.direction}`:mag(e.I)<.005?'No trip: no current':!e.pick?`No trip: below pickup (${e.direction})`:e.noPol?mag(e.I)<.005?'No current':'No direction: no polarising voltage':`BLOCKED: ${e.direction}`}
+ $('read').innerHTML=(view==='rx'?[...(mag(m.Zm)>1e8?['No current']:[`Z = ${mag(m.Zm).toFixed(2)} Ω ∠${deg(ang(m.Zm))}`,`R ${m.Zm.re.toFixed(2)}`,`X ${m.Zm.im.toFixed(2)}`]),`Line ${mag(m.ZL).toFixed(2)} Ω`]:[`${e.name[0]} ${mag(e.I).toFixed(2)} A ∠${deg(ang(e.I))}`,`${e.name[1]} ${mag(e.Vp).toFixed(1)} V ∠${deg(e.polA)}`,`${Math.round(e.diff)}° from MTA`,`Primary ${(mag(e.I)*S.ctr).toFixed(0)} A`,`CT ${S.ctr}/1`]).map(t=>`<span>${t}</span>`).join('');
+ $('groups').innerHTML=groups.map(g=>`<button class="${g===group?'on':''}" data-g="${g}">${g}</button>`).join('');
+ $('chips').innerHTML=Object.keys(F).filter(k=>F[k][0]===group).map(k=>`<button class="chip" data-k="${k}"><small>${F[k][1]}</small><b>${label(k)}</b></button>`).join('');
+ if(key)sheet();
+}
+function sheet(){
+ const f=F[key],ch=typeof f[2]==='object';$('sname').textContent=f[1];$('sval').textContent=key==='sweep'?'':label(key);$('shint').textContent=ch?f[3]:f[6];
+ $('srow').style.display=ch?'none':'';$('sopts').style.display=ch?'':'none';$('sval').style.display=key==='sweep'?'none':'';
+ if(ch){const cur=key==='man'?(S.man?'1':''):S[key];$('sopts').innerHTML=Object.entries(f[2]).map(([v,t])=>`<button data-o="${v}" class="${v===cur?'on':''}">${t}</button>`).join('')}
+ else{const r=$('srange');r.min=f[2];r.max=f[3];r.step=f[4];r.value=S[key]}
+}
+const open=k=>{key=k;group=F[k][0];$('panel').classList.add('editing');render()};
+const close=()=>{key=null;$('panel').classList.remove('editing');render()};
+$('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(b){group=b.dataset.g;if(key)close();else render()}};
+$('chips').onclick=e=>{const b=e.target.closest('[data-k]');if(b)open(b.dataset.k)};
+$('sopts').onclick=e=>{const b=e.target.closest('[data-o]');if(b){apply(key,b.dataset.o);render()}};
+$('srange').oninput=e=>{apply(key,+e.target.value);render()};
+const nudge=d=>{const f=F[key];apply(key,+Math.min(f[3],Math.max(f[2],S[key]+d*f[4])).toFixed(3));render()};
+$('sminus').onclick=()=>nudge(-1);$('splus').onclick=()=>nudge(1);$('sdone').onclick=close;
+const hop=d=>{const l=Object.keys(F).filter(k=>F[k][0]===F[key][0]);open(l[(l.indexOf(key)+d+l.length)%l.length])};
+$('sprev').onclick=()=>hop(-1);$('snext').onclick=()=>hop(1);
+const setView=v=>{view=v;document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render()};
+$('views').onclick=e=>{if(e.target.dataset.v)setView(e.target.dataset.v)};
+let timer;
+function sweep(){
+ clearInterval(timer);apply('man','1');if(S.mV<(S.el==='ef'?1:2))S.mV=60;S.mI=Math.max(S.mI,+(2*S.is).toFixed(2));setView('ph');
+ const centre=(S.el==='ef'?0:-90)+S.mta+(S.dir==='r'?180:0);let k=0,last=false,found=[];
+ timer=setInterval(()=>{S.mA=wrap(centre+180+k);const t=element(S,solve(S)).trip;if(t!==last){found.push(wrap(t?S.mA:S.mA-3));last=t}render();k+=3;
+  if(k>360){clearInterval(timer);const[a,b]=found,mid=wrap(a+((b-a+360)%360)/2);S.mA=Math.round(mid);render();
+   $('shint').textContent=`Boundaries ${deg(a)} and ${deg(b)} → measured max torque angle ${deg(mid)} (expected ${deg(centre)}).`}},25);
+}
+/* drag the current arrow */
+let dragging=false;
+function pt(ev){const s=$('main'),p=s.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(s.getScreenCTM().inverse())}
+function drag(ev){clearInterval(timer);const q=pt(ev);if(!S.man)apply('man','1');S.mA=Math.round(Math.atan2(-q.y,q.x)/D);S.mI=+Math.min(10,(Math.hypot(q.x,q.y)/62)**2).toFixed(2);render()}
+function nearTip(ev){const q=pt(ev),i=element(S,solve(S)).I,[x,y]=XY(ilen(mag(i)),ang(i));return Math.hypot(q.x-x,q.y-y)<35}
+$('main').onpointerdown=e=>{if(view!=='ph'||!nearTip(e))return;dragging=true;$('main').setPointerCapture(e.pointerId);drag(e)};
+$('main').onpointermove=e=>{if(dragging)drag(e)};$('main').onpointerup=$('main').onpointercancel=()=>dragging=false;
+
+/* ---------- theory lessons: [title, text, controls, draw(v), simulator preset] ---------- */
+const R=(k,t,min,max,val,u='°')=>({k,t,min,max,val,u});
+const box=(x,y,t,c)=>`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="4" fill="${c}"/>`+tx(x,y+4,t,'#152033',10);
+const L=[
+['1. The problem: current alone is blind',
+'<p>Two parallel lines feed a load bus. A fault on line 1 is fed <b>directly</b> (A → fault) and also <b>the long way round</b>: down line 2, through bus B, back into line 1.</p><p>So relays 3 (line 1, bus B end) and 4 (line 2, bus B end) carry the <b>same fault current</b>. Only the direction differs. Ordinary 51 relays cannot tell them apart and may trip both lines. Directional relays at bus B look <b>into their own line</b>: relay 3 trips, relay 4 stays closed, and supply continues on line 2.</p>',
+[R('on','Directional relays (0 = off, 1 = on)',0,1,0,'')],
+v=>{let g=ln(-130,-90,-130,90,'#111',6)+ln(130,-90,130,90,'#111',6)+tx(-130,-100,'Bus A')+tx(130,-100,'Bus B')+vec(-190,0,-135,0,'#111',3)+tx(-170,20,'source','#445',10)+ln(130,0,180,0,'#111',3)+tx(170,20,'load','#445',10);
+ g+=ln(-130,-55,130,-55,'#111',2)+ln(-130,55,130,55,'#111',2)+tx(0,-95,'Line 1')+tx(0,82,'Line 2');
+ for(const[x1,x2,y]of[[-90,-45,-68],[90,45,-68],[-90,-45,42],[35,80,42]])g+=vec(x1,y,x2,y,'#d0261c',3);
+ g+=`<path d="M6 -78l-14 24h11l-11 22 26 -30h-12l10 -16z" fill="#e8a400"/>`;
+ g+=box(-105,-55,'1','#cdd8ee')+box(-105,55,'2','#cdd8ee')+box(105,-55,'3','#f4a29b')+box(105,55,'4',v.on?'#bfe6cd':'#f4a29b');
+ g+=tx(0,125,v.on?'Relay 3 sees forward → trips':'Relays 3 and 4 see the same current','#152033',13)+tx(0,145,v.on?'Relay 4 sees reverse → blocks. Supply stays on.':'Both may trip → load bus goes dead',v.on?'#0f7440':'#b3261e',13)+tx(0,-135,'Fault on line 1','#b3261e',12);return g},
+{line:'short',ft:'3P',loc:-20}],
+['2. How it began: the wattmeter idea',
+'<p>Electromechanical directional relays grew from the <b>induction wattmeter</b>. A voltage coil and a current coil each make a magnetic flux. The two fluxes induce eddy currents in an aluminium disc or cup, and that produces a <b>torque</b>.</p><p>The torque turns one way or the other depending on the <b>angle between current and voltage</b>: <b>T = k · V · I · cos(θ − τ)</b>. A contact closes only for one direction of rotation. Numerical relays calculate the same expression from sampled phasors, so the old names "torque" and "MTA" survive.</p><p>Move the slider and watch the torque change direction.</p>',
+[R('a','Angle between current and MTA line',-180,180,30)],
+v=>{const t=Math.cos(v.a*D),c=t>0?'#0f7440':'#b3261e';let g=`<circle r="70" fill="#e8ebf2" stroke="#667" stroke-width="3"/>`+tx(0,5,'cup / disc','#445',11);
+ for(const[x,y,w,h,n]of[[-145,-25,50,50,'V coil'],[95,-25,50,50,'V coil'],[-25,-140,50,45,'I coil'],[-25,95,50,45,'I coil']])g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${n[0]==='V'?'#e4d6f4':'#d8dbe0'}" stroke="#445"/>`+tx(x+w/2,y+h/2+4,n,'#152033',10);
+ const end=90+(-t)*110;if(Math.abs(t)>.03){const[x1,y1]=XY(52,90),[x2,y2]=XY(52,end);g+=`<path d="M${x1} ${y1}A52 52 0 0 ${t>0?1:0} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="6"/>`;const[a,b]=XY(52,end-(t>0?14:-14));g+=vec(a,b,x2,y2,c,5)}
+ return g+tx(0,160,`Torque = ${t.toFixed(2)} → ${Math.abs(t)<.03?'no movement':t>0?'contact CLOSES':'contact held OPEN'}`,c,13)},
+{}],
+['3. Why fault current lags: R and L',
+'<p>A line is mostly <b>series inductance</b> with a little resistance. Inductance resists change, so current peaks <b>after</b> voltage. The lag angle is <b>φ = tan⁻¹(X / R)</b>, with X = 2πfL.</p><p>Lower voltage lines have relatively more R, so φ may be 50–70°. Extra-high-voltage lines give 80–87°. Arc resistance pulls φ down further. This is why fault current arrives in a <b>predictable range of angles</b>.</p>',
+[R('r','Resistance R',1,20,4,' Ω'),R('x','Reactance X',1,20,12,' Ω')],
+v=>{const f=Math.atan2(v.x,v.r)/D,k=6;let g=vec(-150,-30,-150+v.r*k,-30,'#0f7440',4)+vec(-150+v.r*k,-30,-150+v.r*k,-30-v.x*k,'#c97800',4)+vec(-150,-30,-150+v.r*k,-30-v.x*k,'#111',3)+tx(-150+v.r*k/2,-14,'R')+tx(-132+v.r*k,-30-v.x*k/2,'X')+tx(90,-130,`φ = ${f.toFixed(0)}°`,'#111',20)+tx(90,-100,`Z = ${Math.hypot(v.r,v.x).toFixed(1)} Ω`);
+ g+=ln(-180,80,180,80,'#aab')+path(t=>Math.cos(t*D),80,60,'#c0392b')+path(t=>Math.cos((t-f)*D),80,45,'#111')+tx(-160,160,'voltage','#c0392b',11,'start')+tx(60,160,'current lags','#111',11,'start');return g},
+{line:'short',ft:'3P',loc:60}],
+['4. Polarising voltage: the reference',
+'<p>Direction means "angle compared with <b>something that does not move</b>". That reference is the <b>polarising quantity</b>.</p><p>Va looks natural for Ia, but a close fault on phase A collapses Va. So phase A uses <b>Vbc</b>, made from the two healthy phases. It stays large and lags Va by 90°. This is the <b>90° or quadrature connection</b>:</p><p>Ia with Vbc · Ib with Vca · Ic with Vab</p><p>Slide the fault closer: Va shrinks, Vbc hardly changes. For a <b>3-phase</b> fault right at the relay every voltage goes, so numerical relays use <b>memory voltage</b>.</p>',
+[R('k','Voltage left on phase A',0,100,100,' %')],
+v=>{const va=C(63.5*v.k/100),vb=P(63.5,-120),vc=P(63.5,120),bc=sub(vb,vc),k=1.3;let g='';[[va,'#c0392b','Va'],[vb,'#c99700','Vb'],[vc,'#2c6fbb','Vc']].forEach(([z,c,n])=>g+=ph(mag(z)*k,ang(z),c,n,3));
+ return g+ph(mag(bc)*k,-90,'#7a2db8','Vbc',4)+tx(100,-140,`Va = ${mag(va).toFixed(1)} V`,'#c0392b')+tx(100,-120,`Vbc = ${mag(bc).toFixed(0)} V`,'#7a2db8')},
+{line:'short',ft:'AG',loc:5,el:'ph'}],
+['5. How the MTA is chosen',
+'<p>We want the MTA line to sit in the <b>middle of where real fault currents fall</b>, so that there is margin to both boundaries.</p><p>Fault current lags Va by φ. Vbc lags Va by 90°. So compared with Vbc the current <b>leads by 90 − φ</b>.</p><ul><li>φ = 45° (resistive) → leads Vbc by 45°</li><li>φ = 60° → 30°</li><li>φ = 85° → 5°</li></ul><p>Faults therefore fall about 0–60° ahead of Vbc, and <b>30° or 45°</b> covers them. Unbalanced faults shift the angles too, which is why protection engineers check all fault types in a study. Try both sliders and keep the margin large.</p>',
+[R('f','Fault current lag φ',0,90,70),R('m','Relay MTA',-90,90,45)],
+v=>{const maxT=-90+v.m,i=-v.f,d=wrap(i-maxT),mar=90-Math.abs(d);let g=frame(maxT,90,132);g+=sector(-60,30,70,'#f7d77a99')+ph(100,0,'#c0392b','Va',2.5)+ph(130,-90,'#7a2db8','Vbc',2.5)+ph(125,i,'#111','Ia',4)+tx(0,-163,mar<0?`Outside the forward area by ${(-mar).toFixed(0)}°`:`Margin to nearest boundary: ${mar.toFixed(0)}°`,mar>30?'#0f7440':'#b3261e',13)+tx(0,168,'yellow = usual fault current range','#855600',11);return g},
+{line:'medium',ft:'3P',loc:60}],
+['6. Where the forward area comes from',
+'<p>Nothing is drawn by hand. The forward area is simply <b>where the torque is positive</b>.</p><p>cos(x) is positive from −90° to +90°. So forward = <b>MTA line ± 90°</b>, a half-plane. At the two boundaries the torque is zero. Reverse is the other half.</p><p>Purple = polarising voltage, blue dashed = that voltage turned by the MTA, black = current. The shaded product shows the torque: its <b>average</b> decides direction.</p>',
+[R('i','Current angle',-180,180,-60),R('m','MTA',-90,90,45)],
+v=>waveSVG(v.i,-90,v.m,['Ia','Vbc']),{}],
+['7. Earth faults: 67N',
+'<p>Healthy balanced systems have no residual current or voltage. An earth fault creates <b>3I0 = Ia + Ib + Ic</b> and <b>3V0 = Va + Vb + Vc</b>.</p><p>3V0 points opposite to the faulted phase voltage, so the reference used is <b>−3V0</b>. Forward 3I0 lags it by the angle of the <b>zero-sequence source</b> (the earthing). Typical MTA: 0° resistance earthed, −45° solidly earthed distribution, −60° transmission. Insulated or coil-earthed networks need sensitive methods not modelled here.</p>',
+[R('z','Source earthing impedance angle',0,90,75)],
+v=>{let g=frame(-60,90,132)+ph(90,180,'#888','3V0',2.5)+ph(110,0,'#7a2db8','−3V0',3)+ph(130,-v.z,'#111','3I0',4);return g+tx(0,-163,`MTA −60°: current is ${Math.abs(wrap(-v.z+60)).toFixed(0)}° from it`,'#1d5fd0',13)},
+{line:'medium',ft:'AG',el:'ef',loc:50}],
+['8. Impedance: V divided by I',
+'<p>Distance protection divides V by I. The answer has a size (ohms, proportional to distance) and an angle (the current lag). Plot it with <b>R across and X up</b>.</p><p>The relay sits at the origin. The line is a straight line at the line angle. Faults on it plot along it. Reverse faults land on the opposite side. Arc resistance moves the point to the right.</p><p><b>Short line:</b> few ohms, arc resistance is large in comparison. <b>Long line:</b> many ohms, but charging capacitance and load matter.</p>',
+[R('p','Fault position on line',-50,130,50,' %'),R('a','Arc resistance (share of line Z)',0,30,0,' %')],
+v=>{const zl=P(150,75),z=add(sc(zl,v.p/100),C(v.a*1.5)),o=[-60,80],X=q=>o[0]+q.re,Y=q=>o[1]-q.im;return ln(-190,80,190,80,'#556')+ln(-60,-170,-60,170,'#556')+tx(180,74,'R')+tx(-42,-162,'X')+ln(o[0],o[1],X(zl),Y(zl),'#111',4)+tx(X(zl)+34,Y(zl),'line end')+vec(o[0],o[1],X(z),Y(z),'#d0261c',2.5)+`<circle cx="${X(z)}" cy="${Y(z)}" r="7" fill="#d0261c"/>`+tx(60,120,`${v.p<0?'Behind the relay':'Forward'}: Z angle ${deg(ang(z))}`)},
+{line:'medium',ft:'3P',loc:50}],
+['9. Why the mho circle is directional',
+'<p>A mho element compares two vectors: <b>Z</b> (measured, red) and <b>Zr − Z</b> (from the point to the reach setting, blue).</p><p>If the angle between them is <b>less than 90°</b>, the relay operates. All points meeting that rule form a <b>circle with the reach as diameter</b>. It passes through the origin, so it looks forward only: direction comes free.</p><p>Right at the origin V is zero, so close-up faults again need memory or cross-polarising.</p>',
+[R('x','Test point R',-100,150,60,''),R('y','Test point X',-100,180,60,'')],
+v=>{const zr=P(160,75),z=C(v.x,v.y),d=sub(zr,z),a=Math.abs(wrap(ang(d)-ang(z))),op=a<90,o=[-50,80],X=q=>o[0]+q.re,Y=q=>o[1]-q.im,c=sc(zr,.5);return ln(-190,80,190,80,'#778')+ln(-50,-175,-50,175,'#778')+`<circle cx="${X(c)}" cy="${Y(c)}" r="80" fill="${op?'#d9f0e2aa':'#fbeae8aa'}" stroke="#152033" stroke-width="2"/>`+vec(o[0],o[1],X(zr),Y(zr),'#111',2)+tx(X(zr)+24,Y(zr),'Zr')+vec(o[0],o[1],X(z),Y(z),'#d0261c',3)+vec(X(z),Y(z),X(zr),Y(zr),'#1d5fd0',3)+tx(X(z)-12,Y(z),'Z','#d0261c')+tx(80,140,`angle = ${a.toFixed(0)}°`,'#111',15)+tx(80,162,op?'< 90°: OPERATE':'> 90°: restrain',op?'#0f7440':'#b3261e',14)},
+{line:'short',ft:'3P',loc:50}]
+];
+let li=0,lv={};
+const ldraw=()=>$('lfig').innerHTML=L[li][3](lv);
+function lesson(){
+ const[t,body,ctl]=L[li];lv={};$('ltitle').textContent=t;$('lcount').textContent=`Theory ${li+1} of ${L.length}`;$('lbody').innerHTML=body;$('lctl').innerHTML='';
+ ctl.forEach(c=>{lv[c.k]=c.val;const d=document.createElement('label');d.style.display='block';d.innerHTML=`<span class="note">${c.t}: <b>${c.val}${c.u}</b></span><input type="range" class="demo" min="${c.min}" max="${c.max}" value="${c.val}">`;const i=d.querySelector('input');i.oninput=()=>{lv[c.k]=+i.value;d.querySelector('b').textContent=i.value+c.u;ldraw()};$('lctl').appendChild(d)});
+ ldraw();$('lprev').disabled=!li;$('lnext').textContent=li===L.length-1?'End ✓ Take quiz':'Next ›';
+}
+const go=d=>{li+=d;lesson();$('learn').scrollTop=0};
+$('lprev').onclick=()=>go(-1);$('lnext').onclick=()=>{if(li<L.length-1)go(1);else page('quiz')};
+$('lsim').onclick=()=>{const p=L[li][4];S.man=false;S.dir='f';S.hw=90;S.mem='on';if(p.line)apply('line',p.line);apply('el',p.el||'ph');S.rf=0;S.ft=p.ft||'3P';S.loc=p.loc??50;page('sim');setView(li===7||li===8?'rx':li===5?'wv':li===0?'ck':'ph')};
+
+/* ---------- quiz ---------- */
+let qt='67',right=0,total=0;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const score=()=>$('qscore').textContent=`Score ${right} / ${total}`;
+function question(){
+ let ans,why,opts,after;$('qfb').innerHTML='';
+ if(qt==='67'){
+  const mta=pick([30,45]),maxT=-90+mta,low=Math.random()<.2;let a;
+  do{a=Math.round(rnd(-180,180))}while(Math.abs(Math.abs(wrap(a-maxT))-90)<8||(low&&Math.abs(wrap(a-maxT))>80));
+  const I=low?pick([.5,.8,1]):pick([3,4,6]),fw=Math.abs(wrap(a-maxT))<90;
+  opts=['Trip','Block: reverse','No trip: below pickup'];ans=low?opts[2]:fw?opts[0]:opts[1];
+  $('qtext').textContent=`Forward 67, MTA ${mta}°, Is = 1.2 A. Ia = ${I} A at ${a}°. Vbc is at −90°. Result?`;
+  why=`MTA line is at ${maxT}°. Current is ${Math.round(wrap(a-maxT))}° from it, so ${fw?'forward':'reverse'}. I ${I>1.2?'is above':'is below'} pickup.`;
+  const base=ph(110,0,'#c0392b','Va',2.5)+ph(140,-90,'#7a2db8','Vbc',3)+ph(ilen(I),a,'#111','Ia',4);
+  $('qsvg').innerHTML=base;after=()=>$('qsvg').innerHTML=frame(maxT,90)+base;
+ }else{
+  const s={...S,line:'short',...PRE.short,z1:80,z2:120,z3:30},m=solve(s),zs=zones(s,m),zl=mag(m.ZL);let z;
+  do{const k=Math.random()<.5?.6:1;z=C(rnd(-.5,1.2)*zl*k,rnd(-.5,1.3)*zl*k)}while(zs.some(q=>Math.abs(mag(sub(z,q.c))-q.r)<.05*zl));
+  const h=zoneOf(zs,z);opts=['Z1','Z2','Z3','No trip'];ans=h?h.n:'No trip';
+  $('qtext').textContent=`The relay measures ${z.re.toFixed(2)} + j(${z.im.toFixed(2)}) Ω. Which zone operates first?`;why=h?`The point is inside ${h.n}; the fastest zone wins.`:'The point is outside every circle.';
+  $('qsvg').innerHTML=rxSVG(s,m,z);
+ }
+ $('qans').innerHTML='';let done=false;
+ opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(done)return;done=true;total++;const ok=o===ans;if(ok)right++;b.classList.add('on');if(after)after();
+  $('qfb').innerHTML=`<div class="card ${ok?'v-ok':'v-bad'}"><b>${ok?'Correct':'Answer: '+ans}</b><br>${why}</div>`;score()};$('qans').appendChild(b)});
+}
+const qtype=t=>{qt=t;$('q67').classList.toggle('on',t==='67');$('q21').classList.toggle('on',t==='21');question()};
+$('q67').onclick=()=>qtype('67');$('q21').onclick=()=>qtype('21');$('qnext').onclick=question;
+
+/* ---------- pages ---------- */
+function testTable(){
+ const m=solve(S),e=element({...S,man:false},m),f=z=>`${mag(z).toFixed(2)} ∠${deg(ang(z))}`;
+ $('tset').innerHTML=[['Va',f(m.V[0])+' V'],['Vb',f(m.V[1])+' V'],['Vc',f(m.V[2])+' V'],['Ia',f(m.I[0])+' A'],['Ib',f(m.I[1])+' A'],['Ic',f(m.I[2])+' A'],['CT / VT',`${S.ctr}/1, ${S.kv*1000}/110`],['Relay',`Is ${S.is} A, MTA ${S.mta}°, ±${S.hw}°`],['Expected',e.trip?`trip in ${e.t.toFixed(2)} s`:'no trip']].map(r=>`<tr><th align="left">${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+}
+function page(p){clearInterval(timer);document.querySelectorAll('.page').forEach(e=>e.classList.toggle('show',e.id===p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='sim')render();if(p==='test')testTable()}
+$('nav').onclick=e=>{if(e.target.dataset.p)page(e.target.dataset.p)};
+lesson();question();score();render();
+
+/* ---------- welcome tour ---------- */
+const TOUR=[ /* [page, target, title, text] */
+['learn',null,'Welcome 👋','Learn how a protection relay decides <b>forward or reverse</b>, and see it move. This tour takes about a minute.'],
+['learn','[data-p=learn]','1. Start with Learn','Nine short picture lessons: why direction matters, polarising voltage, MTA, forward area and impedance. New to this? Begin here.'],
+['sim','#canvas','2. The picture','The black arrow is current, purple is the reference voltage. Green area = forward. You can drag the tip of the current arrow.'],
+['sim','#views','3. Four views','Same fault, four pictures: phasors, R-X impedance diagram, waveforms and the power system.'],
+['sim','#verdict','4. The relay answer','Trip, blocked or no trip. The live values are just below.'],
+['sim','#panel','5. Change values','Pick System, Fault, Relay or Inject. Tap a value and its slider appears without covering the picture. Press Done to close it.'],
+['sim','[data-p=quiz]','6. Check yourself','Practice questions on direction and distance zones.'],
+['sim','[data-p=test]','7. Testing guide','Injection test steps and the test values for your present case.'],
+['learn','#help','Ready','Tap <b>?</b> any time to see this tour again. This is a training aid: for real relays, follow the manual and approved settings.']
+];
+let ti=-1;
+const seen=()=>{try{return localStorage.getItem('rdt-tour')}catch(e){return null}};
+function tourEnd(){ti=-1;$('tour').hidden=true;try{localStorage.setItem('rdt-tour','1')}catch(e){}page('learn')}
+function tourPlace(){
+ if(ti<0)return;
+ const sel=TOUR[ti][1],hole=$('thole'),card=$('tcard'),vw=innerWidth,vh=innerHeight;
+ const r=sel?document.querySelector(sel).getBoundingClientRect():{left:vw/2,top:vh/2,right:vw/2,bottom:vh/2,width:0,height:0};
+ const pad=sel?3:0;
+ Object.assign(hole.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+2*pad+'px',height:r.height+2*pad+'px',borderWidth:sel?'3px':'0'});
+ const w=card.offsetWidth,h=card.offsetHeight,fit=v=>Math.max(8,v);
+ let x=(vw-w)/2,y=(vh-h)/2;
+ if(sel){
+  if(vh-r.bottom>=h+16)y=r.bottom+10;
+  else if(r.top>=h+16)y=r.top-h-10;
+  else if(r.left>=w+16){x=r.left-w-10}
+  else if(vw-r.right>=w+16){x=r.right+10}
+  else y=r.top>vh-r.bottom?8:vh-h-8;
+ }
+ card.style.left=fit(Math.min(x,vw-w-8))+'px';card.style.top=fit(Math.min(y,vh-h-8))+'px';
+}
+function tourShow(i){
+ ti=i;const[p,,title,text]=TOUR[i];page(p);if(p==='sim'){if(key)close();setView('ph')}
+ $('tour').hidden=false;$('ttitle').textContent=title;$('ttext').innerHTML=text;$('tcount').textContent=`${i+1} / ${TOUR.length}`;
+ $('tback').style.visibility=i?'visible':'hidden';$('tnext').textContent=i===0?'Show me':i===TOUR.length-1?'Start learning':'Next ›';$('tskip').style.visibility=i===TOUR.length-1?'hidden':'visible';
+ tourPlace();$('tnext').focus();
+}
+$('help').onclick=()=>tourShow(0);
+$('tnext').onclick=()=>ti<TOUR.length-1?tourShow(ti+1):tourEnd();
+$('tback').onclick=()=>tourShow(ti-1);$('tskip').onclick=tourEnd;
+addEventListener('resize',tourPlace);
+addEventListener('keydown',e=>{if(ti>=0&&e.key==='Escape')tourEnd()});
+if(!seen())tourShow(0);
+</script></body></html>
